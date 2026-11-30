@@ -302,7 +302,7 @@ final class Fresh_Affiliate_Admin {
 				echo '#' . esc_html( $row->order_id );
 			}
 			$type = isset( $row->commission_type ) ? $row->commission_type : Fresh_Affiliate_DB::settings()['commission_type'];
-			$sources = array( 'lifetime' => __( 'Lifetime', 'fresh-affiliate' ), 'merchant' => __( 'Obchodník', 'fresh-affiliate' ), 'cookie' => __( 'Odkaz', 'fresh-affiliate' ), 'registration' => __( 'Registrace', 'fresh-affiliate' ), 'fresh-sales' => __( 'Fresh Sales', 'fresh-affiliate' ), 'legacy-0-4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'legacy-0.4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'import' => __( 'Import', 'fresh-affiliate' ) );
+			$sources = array( 'lifetime' => __( 'Lifetime', 'fresh-affiliate' ), 'merchant' => __( 'Obchodník', 'fresh-affiliate' ), 'cookie' => __( 'Odkaz', 'fresh-affiliate' ), 'coupon' => __( 'Síťový kupón', 'fresh-affiliate' ), 'registration' => __( 'Registrace', 'fresh-affiliate' ), 'fresh-sales' => __( 'Fresh Sales', 'fresh-affiliate' ), 'legacy-0-4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'legacy-0.4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'import' => __( 'Import', 'fresh-affiliate' ) );
 			$rate_label = rtrim( rtrim( $row->commission_rate, '0' ), '.' ) . ( 'percent' === $type ? ' %' : '' );
 			if ( $order && 'yes' === $order->get_meta( '_fresh_affiliate_mixed_rates', true ) ) {
 				$rate_label .= ' · ' . __( 'mix kategorií', 'fresh-affiliate' );
