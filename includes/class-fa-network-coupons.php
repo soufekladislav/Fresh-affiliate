@@ -150,7 +150,10 @@ final class Fresh_Affiliate_Network_Coupons {
                 if ($alias && !in_array($alias, $emails, true)) $emails[] = $alias;
             }
         }
-        if ($uid === (int) $affiliate->user_id || in_array(strtolower(sanitize_email((string) get_userdata($affiliate->user_id)->user_email)), $emails, true)) {
+        $partner_user = get_userdata((int) $affiliate->user_id);
+        if (!$partner_user instanceof WP_User) return false;
+        $partner_email = strtolower(sanitize_email((string) $partner_user->user_email));
+        if ($uid === (int) $affiliate->user_id || ($partner_email && in_array($partner_email, $emails, true))) {
             return false; // No self-discount.
         }
         $bindings = [];
