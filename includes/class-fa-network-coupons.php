@@ -91,7 +91,6 @@ final class Fresh_Affiliate_Network_Coupons {
             $coupon->set_amount($discount);
             $coupon->set_individual_use(true);
             $coupon->set_description('Síťový kupón Fresh Affiliate, partner #' . $partner_id);
-            $coupon->set_status('publish');
             $coupon->update_meta_data(self::META_PARTNER, $partner_id);
             $id = $coupon->save();
         } catch (Exception $exception) {
