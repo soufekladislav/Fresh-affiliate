@@ -33,6 +33,7 @@ Fresh_Affiliate_Updates::boot();
 require_once FRESH_AFFILIATE_DIR . 'includes/class-fa-tracker.php';
 require_once FRESH_AFFILIATE_DIR . 'includes/class-fa-share.php';
 require_once FRESH_AFFILIATE_DIR . 'includes/class-fa-lifetime.php';
+require_once FRESH_AFFILIATE_DIR . 'includes/class-fa-network-coupons.php';
 require_once FRESH_AFFILIATE_DIR . 'includes/class-fa-user-cleanup.php';
 Fresh_Affiliate_User_Cleanup::boot();
 require_once FRESH_AFFILIATE_DIR . 'includes/class-fa-wallet.php';
@@ -75,6 +76,7 @@ add_action(
 
 		Fresh_Affiliate_Plugin::instance()->boot();
 		Fresh_Affiliate_Share::boot();
+		Fresh_Affiliate_Network_Coupons::boot();
 	}
 );
 

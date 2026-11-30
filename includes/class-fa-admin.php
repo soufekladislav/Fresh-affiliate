@@ -12,6 +12,7 @@ final class Fresh_Affiliate_Admin {
 		add_action( 'admin_post_fresh_affiliate_manual_transfer', array( $this, 'manual_transfer' ) );
 		add_action( 'admin_post_fresh_affiliate_bulk_transfer', array( $this, 'bulk_transfer' ) );
 		add_action( 'admin_post_fresh_affiliate_update_partner', array( $this, 'update_partner' ) );
+		add_action( 'admin_post_fresh_affiliate_activate_partner', array( $this, 'activate_partner' ) );
 		add_action( 'admin_post_fresh_affiliate_bulk_referrals', array( $this, 'bulk_referrals' ) );
 		add_action( 'admin_post_fresh_affiliate_run_lifetime_migration', array( $this, 'run_lifetime_migration' ) );
 		add_action( 'admin_post_fresh_affiliate_assign_customer', array( $this, 'assign_customer' ) );
@@ -192,6 +193,15 @@ final class Fresh_Affiliate_Admin {
 		$this->header( __( 'Partneři', 'fresh-affiliate' ), __( 'Uživatelé, kteří se skutečně zapojili do partnerského programu.', 'fresh-affiliate' ) );
 		if ( isset( $_GET['demoted'] ) ) { echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Záznam byl převeden na běžného zákazníka. Uživatel ani objednávky nebyly smazány.', 'fresh-affiliate' ) . '</p></div>'; }
 		if ( isset( $_GET['demote_error'] ) ) { echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Záznam má partnerskou aktivitu a z bezpečnostních důvodů jej nelze automaticky převést.', 'fresh-affiliate' ) . '</p></div>'; }
+        if (isset($_GET['activation_ok'])) echo '<div class="notice notice-success inline"><p>Partnerský program byl aktivován pro vybraného uživatele.</p></div>';
+        if (isset($_GET['activation_error'])) echo '<div class="notice notice-error inline"><p>Aktivace se nezdařila. Zkontrolujte ID nebo e-mail existujícího uživatele.</p></div>';
+        echo '<div class="fa-panel"><h2>Aktivovat partnera z administrace</h2>';
+        echo '<p>Aktivace existujícího uživatele WordPressu nebo zákazníka WooCommerce. Uživatelský účet se neduplikuje.</p>';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="fresh_affiliate_activate_partner">';
+        wp_nonce_field('fresh_affiliate_activate_partner');
+        echo '<label>ID nebo e-mail uživatele <input type="text" name="user_identifier" required class="regular-text" placeholder="např. zakaznik@domena.cz"></label> ';
+        echo '<label>Pevná sazba partnera (%) <input type="number" name="rate" min="0" max="100" step="0.01" placeholder="Dědit" title="0 % znamená bez provize; prázdné pole dědí pravidla sortimentu"></label> ';
+        echo '<button type="submit" class="button button-primary">Aktivovat referenční program</button></form></div>';
 		$table = Fresh_Affiliate_DB::table( 'affiliates' );
 		$search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 		$sql = "SELECT a.* FROM {$table} a LEFT JOIN {$wpdb->users} u ON u.ID = a.user_id WHERE a.is_partner = 1";
@@ -214,7 +224,7 @@ final class Fresh_Affiliate_Admin {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="fa-inline-form"><input type="hidden" name="action" value="fresh_affiliate_update_partner"><input type="hidden" name="partner_id" value="' . esc_attr( $partner->id ) . '">';
 			wp_nonce_field( 'fresh_affiliate_update_partner_' . $partner->id );
 			echo '<select name="status"><option value="active" ' . selected( $partner->status, 'active', false ) . '>' . esc_html__( 'Aktivní', 'fresh-affiliate' ) . '</option><option value="pending" ' . selected( $partner->status, 'pending', false ) . '>' . esc_html__( 'Čeká', 'fresh-affiliate' ) . '</option><option value="rejected" ' . selected( $partner->status, 'rejected', false ) . '>' . esc_html__( 'Zamítnutý', 'fresh-affiliate' ) . '</option></select>';
-			echo '<input type="number" name="rate" min="0" step="0.01" value="' . esc_attr( null === $partner->commission_rate ? '' : $partner->commission_rate ) . '" placeholder="' . esc_attr__( 'Výchozí', 'fresh-affiliate' ) . '" title="' . esc_attr__( 'Individuální sazba', 'fresh-affiliate' ) . '">';
+			echo '<input type="number" name="rate" min="0" max="100" step="0.01" value="' . esc_attr( null === $partner->commission_rate ? '' : $partner->commission_rate ) . '" placeholder="' . esc_attr__( 'Výchozí', 'fresh-affiliate' ) . '" title="' . esc_attr__( 'Pevná provize partnera v % (přebíjí sazby kategorií, 0 % = nulová provize)', 'fresh-affiliate' ) . '">';
 			echo '<select name="merchant_status" title="' . esc_attr__( 'Status obchodníka – tento stav je nezávislý na zobrazení portálu Obchodník a používá jej také Fresh Sales.', 'fresh-affiliate' ) . '"><option value="none" ' . selected( $partner->merchant_status ?? 'none', 'none', false ) . '>' . esc_html__( 'Není obchodník', 'fresh-affiliate' ) . '</option><option value="pending" ' . selected( $partner->merchant_status ?? 'none', 'pending', false ) . '>' . esc_html__( 'Žádost čeká', 'fresh-affiliate' ) . '</option><option value="active" ' . selected( $partner->merchant_status ?? 'none', 'active', false ) . '>' . esc_html__( 'Aktivní obchodník', 'fresh-affiliate' ) . '</option><option value="rejected" ' . selected( $partner->merchant_status ?? 'none', 'rejected', false ) . '>' . esc_html__( 'Žádost zamítnuta', 'fresh-affiliate' ) . '</option></select>';
 			if ( Fresh_Affiliate_DB::can_demote_partner( $partner->id ) ) {
 				echo ' <label title="' . esc_attr__( 'Použijte jen u starého zákaznického záznamu z verze 0.4.x, který se nikdy reálně nezapojil do partnerského programu.', 'fresh-affiliate' ) . '"><input type="checkbox" name="demote_partner" value="1"> ' . esc_html__( 'Převést na zákazníka', 'fresh-affiliate' ) . '</label>';
@@ -292,7 +302,7 @@ final class Fresh_Affiliate_Admin {
 				echo '#' . esc_html( $row->order_id );
 			}
 			$type = isset( $row->commission_type ) ? $row->commission_type : Fresh_Affiliate_DB::settings()['commission_type'];
-			$sources = array( 'lifetime' => __( 'Lifetime', 'fresh-affiliate' ), 'merchant' => __( 'Obchodník', 'fresh-affiliate' ), 'cookie' => __( 'Odkaz', 'fresh-affiliate' ), 'registration' => __( 'Registrace', 'fresh-affiliate' ), 'fresh-sales' => __( 'Fresh Sales', 'fresh-affiliate' ), 'legacy-0-4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'legacy-0.4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'import' => __( 'Import', 'fresh-affiliate' ) );
+			$sources = array( 'lifetime' => __( 'Lifetime', 'fresh-affiliate' ), 'merchant' => __( 'Obchodník', 'fresh-affiliate' ), 'cookie' => __( 'Odkaz', 'fresh-affiliate' ), 'coupon' => __( 'Síťový kupón', 'fresh-affiliate' ), 'registration' => __( 'Registrace', 'fresh-affiliate' ), 'fresh-sales' => __( 'Fresh Sales', 'fresh-affiliate' ), 'legacy-0-4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'legacy-0.4' => __( 'Migrace 0.4', 'fresh-affiliate' ), 'import' => __( 'Import', 'fresh-affiliate' ) );
 			$rate_label = rtrim( rtrim( $row->commission_rate, '0' ), '.' ) . ( 'percent' === $type ? ' %' : '' );
 			if ( $order && 'yes' === $order->get_meta( '_fresh_affiliate_mixed_rates', true ) ) {
 				$rate_label .= ' · ' . __( 'mix kategorií', 'fresh-affiliate' );
@@ -666,6 +676,34 @@ final class Fresh_Affiliate_Admin {
 		exit;
 	}
 
+
+    public function activate_partner() {
+        global $wpdb;
+        $this->guard();
+        check_admin_referer('fresh_affiliate_activate_partner');
+        $identifier = trim(sanitize_text_field((string) wp_unslash($_POST['user_identifier'] ?? '')));
+        $user = is_email($identifier) ? get_user_by('email', $identifier)
+            : (ctype_digit($identifier) ? get_userdata(absint($identifier)) : false);
+        $url = admin_url('admin.php?page=fresh-affiliate-partners');
+        if (!$user instanceof WP_User) {
+            wp_safe_redirect(add_query_arg('activation_error', 'user', $url)); exit;
+        }
+        $record = Fresh_Affiliate_DB::create_affiliate((int) $user->ID, 0, 'active');
+        if (is_wp_error($record) || !$record) {
+            wp_safe_redirect(add_query_arg('activation_error', 'db', $url)); exit;
+        }
+        $rate_raw = trim(sanitize_text_field((string) wp_unslash($_POST['rate'] ?? '')));
+        $rate = $rate_raw === '' ? null : min(100, max(0, (float) str_replace(',', '.', $rate_raw)));
+        $saved = $wpdb->update(Fresh_Affiliate_DB::table('affiliates'), [
+            'is_partner' => 1,
+            'status' => 'active',
+            'commission_rate' => $rate,
+            'updated_at' => current_time('mysql', true),
+        ], ['id' => (int) $record->id], ['%d', '%s', '%f', '%s'], ['%d']);
+        wp_safe_redirect(add_query_arg($saved === false ? 'activation_error' : 'activation_ok', '1', $url));
+        exit;
+    }
+
 	public function update_partner() {
 		global $wpdb;
 		$this->guard();
@@ -676,7 +714,7 @@ final class Fresh_Affiliate_Admin {
 			$status = 'pending';
 		}
 		$rate_raw = isset( $_POST['rate'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['rate'] ) ) ) : '';
-		$rate = '' === $rate_raw ? null : max( 0, (float) $rate_raw );
+		$rate = '' === $rate_raw ? null : min(100, max(0, (float) str_replace(',', '.', $rate_raw)) );
 		$partner = Fresh_Affiliate_DB::get_affiliate( $id );
 		$merchant_status = isset( $_POST['merchant_status'] ) ? sanitize_key( wp_unslash( $_POST['merchant_status'] ) ) : ( $partner ? ( $partner->merchant_status ?? 'none' ) : 'none' );
 		if ( ! in_array( $merchant_status, array( 'none', 'pending', 'active', 'rejected' ), true ) ) {

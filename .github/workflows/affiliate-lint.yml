@@ -1,0 +1,27 @@
+name: Fresh Affiliate – PHP lint
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          tools: none
+      - name: PHP syntax check
+        run: find . -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
+      - name: JavaScript syntax check
+        if: matrix.php-version == '8.3'
+        run: find assets -type f -name '*.js' -print0 | xargs -0 -n 1 node --check

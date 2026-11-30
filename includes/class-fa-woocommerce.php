@@ -62,10 +62,11 @@ final class Fresh_Affiliate_WooCommerce {
 			$merchant_affiliate = $merchant_affiliate_id ? Fresh_Affiliate_DB::get_affiliate( $merchant_affiliate_id ) : false;
 
 			$cookie_affiliate = ( $merchant_order || current_user_can( 'manage_woocommerce' ) ) ? false : $this->tracker->get_current_affiliate();
+			$network_affiliate = $merchant_order ? false : Fresh_Affiliate_Network_Coupons::order_affiliate($order);
 			if ( ! $referrer ) {
-				$candidate = $merchant_affiliate && 'active' === (string) $merchant_affiliate->status ? $merchant_affiliate : $cookie_affiliate;
+				$candidate = $merchant_affiliate && 'active' === (string) $merchant_affiliate->status ? $merchant_affiliate : ($network_affiliate ?: $cookie_affiliate);
 				if ( $candidate && ( ! $user_id || absint( $candidate->user_id ) !== absint( $user_id ) ) ) {
-					$source = $merchant_affiliate && absint( $candidate->id ) === absint( $merchant_affiliate->id ) ? 'merchant' : 'cookie';
+					$source = $merchant_affiliate && absint( $candidate->id ) === absint( $merchant_affiliate->id ) ? 'merchant' : ( $network_affiliate && absint( $candidate->id ) === absint( $network_affiliate->id ) ? 'coupon' : 'cookie' );
 					if ( $lifetime && 'expired' === (string) ( $lifetime->binding_status ?? 'active' ) ) {
 						// Reassign only on a PAID order; registration or friendship is not sufficient.
 						$claimed = Fresh_Affiliate_Lifetime::claim_expired_on_paid_order( $lifetime, $candidate->id, $order );
@@ -140,8 +141,12 @@ final class Fresh_Affiliate_WooCommerce {
 		if ( ! apply_filters( 'fresh_affiliate_order_eligible', true, $order, $affiliate, $settings ) ) {
 			return 0;
 		}
-		$default_rate = null !== $affiliate->commission_rate && '' !== $affiliate->commission_rate ? (float) $affiliate->commission_rate : (float) $settings['commission_rate'];
-		$default_rate = (float) apply_filters( 'fresh_affiliate_commission_rate', $default_rate, $order, $affiliate, $settings );
+		$partner_rate_set = null !== $affiliate->commission_rate && '' !== $affiliate->commission_rate;
+		$default_rate = $partner_rate_set ? (float) $affiliate->commission_rate : (float) $settings['commission_rate'];
+		// An explicit partner rate must not be changed by category or global rate filters.
+		if ( ! $partner_rate_set ) {
+			$default_rate = (float) apply_filters( 'fresh_affiliate_commission_rate', $default_rate, $order, $affiliate, $settings );
+		}
 		$calculation = $this->calculate_commission( $order, $affiliate, $settings, $default_rate );
 		$rate = (float) $calculation['effective_rate'];
 		$base = (float) $calculation['base'];
@@ -230,8 +235,14 @@ final class Fresh_Affiliate_WooCommerce {
 			// Wallet credit is already earned remuneration used as partial payment.
 			// Restore ONLY this coupon's share; ordinary sale coupons remain discounted.
 			$item_base = $this->item_commission_base_with_credit( $item, $settings, $credit_ratios );
-			$rule = $this->category_commission_rule( $lookup_product_id, $default_rate );
-			$item_rate = (float) apply_filters( 'fresh_affiliate_item_commission_rate', $rule['rate'], $item, $order, $affiliate, $rule, $settings );
+			// An explicit partner rate (including 0%) takes priority over all product categories.
+			$partner_override = null !== $affiliate->commission_rate && '' !== $affiliate->commission_rate;
+			$rule = $partner_override
+				? array( 'rate' => $default_rate, 'term_id' => 0, 'term_name' => '', 'source' => 'partner' )
+				: $this->category_commission_rule( $lookup_product_id, $default_rate );
+			$item_rate = $partner_override
+				? (float) $default_rate
+				: (float) apply_filters( 'fresh_affiliate_item_commission_rate', $rule['rate'], $item, $order, $affiliate, $rule, $settings );
 			$item_rate = min( 100, max( 0, $item_rate ) );
 			$item_amount = $item_base * $item_rate / 100;
 			$raw_base += $item_base;
