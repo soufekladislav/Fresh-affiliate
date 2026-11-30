@@ -2,10 +2,12 @@ name: Build and verify fresh-affiliate distribution
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'Download/**'
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -37,3 +39,17 @@ jobs:
           name: fresh-affiliate-ftp-0.6.9
           path: dist/fresh-affiliate/
           if-no-files-found: error
+      - name: Publish ZIP and manifest in repository Download folder
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -eu
+          mkdir -p Download
+          rm -f Download/fresh-affiliate-*.zip Download/manifest.json
+          cp dist/fresh-affiliate/*.zip dist/fresh-affiliate/manifest.json Download/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Download/
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish fresh-affiliate installation ZIP and manifest"
+            git push origin HEAD:main
+          fi
