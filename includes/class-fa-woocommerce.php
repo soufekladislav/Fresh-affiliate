@@ -141,8 +141,12 @@ final class Fresh_Affiliate_WooCommerce {
 		if ( ! apply_filters( 'fresh_affiliate_order_eligible', true, $order, $affiliate, $settings ) ) {
 			return 0;
 		}
-		$default_rate = null !== $affiliate->commission_rate && '' !== $affiliate->commission_rate ? (float) $affiliate->commission_rate : (float) $settings['commission_rate'];
-		$default_rate = (float) apply_filters( 'fresh_affiliate_commission_rate', $default_rate, $order, $affiliate, $settings );
+		$partner_rate_set = null !== $affiliate->commission_rate && '' !== $affiliate->commission_rate;
+		$default_rate = $partner_rate_set ? (float) $affiliate->commission_rate : (float) $settings['commission_rate'];
+		// An explicit partner rate must not be changed by category or global rate filters.
+		if ( ! $partner_rate_set ) {
+			$default_rate = (float) apply_filters( 'fresh_affiliate_commission_rate', $default_rate, $order, $affiliate, $settings );
+		}
 		$calculation = $this->calculate_commission( $order, $affiliate, $settings, $default_rate );
 		$rate = (float) $calculation['effective_rate'];
 		$base = (float) $calculation['base'];
@@ -236,7 +240,9 @@ final class Fresh_Affiliate_WooCommerce {
 			$rule = $partner_override
 				? array( 'rate' => $default_rate, 'term_id' => 0, 'term_name' => '', 'source' => 'partner' )
 				: $this->category_commission_rule( $lookup_product_id, $default_rate );
-			$item_rate = (float) apply_filters( 'fresh_affiliate_item_commission_rate', $rule['rate'], $item, $order, $affiliate, $rule, $settings );
+			$item_rate = $partner_override
+				? (float) $default_rate
+				: (float) apply_filters( 'fresh_affiliate_item_commission_rate', $rule['rate'], $item, $order, $affiliate, $rule, $settings );
 			$item_rate = min( 100, max( 0, $item_rate ) );
 			$item_amount = $item_base * $item_rate / 100;
 			$raw_base += $item_base;
