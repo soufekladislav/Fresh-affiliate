@@ -230,7 +230,11 @@ final class Fresh_Affiliate_WooCommerce {
 			// Wallet credit is already earned remuneration used as partial payment.
 			// Restore ONLY this coupon's share; ordinary sale coupons remain discounted.
 			$item_base = $this->item_commission_base_with_credit( $item, $settings, $credit_ratios );
-			$rule = $this->category_commission_rule( $lookup_product_id, $default_rate );
+			// An explicit partner rate (including 0%) takes priority over all product categories.
+			$partner_override = null !== $affiliate->commission_rate && '' !== $affiliate->commission_rate;
+			$rule = $partner_override
+				? array( 'rate' => $default_rate, 'term_id' => 0, 'term_name' => '', 'source' => 'partner' )
+				: $this->category_commission_rule( $lookup_product_id, $default_rate );
 			$item_rate = (float) apply_filters( 'fresh_affiliate_item_commission_rate', $rule['rate'], $item, $order, $affiliate, $rule, $settings );
 			$item_rate = min( 100, max( 0, $item_rate ) );
 			$item_amount = $item_base * $item_rate / 100;
