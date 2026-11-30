@@ -3,7 +3,7 @@
  * Plugin Name: Fresh Affiliate
  * Plugin URI: https://freshcrackers.cz/
  * Description: Jednoduchý referenční program s lifetime provizemi pro WooCommerce.
- * Version: 0.6.0-beta.8.2
+ * Version: 0.6.9
  * Author: Fresh Crackers
  * Author URI: https://freshcrackers.cz/
  * Text Domain: fresh-affiliate
@@ -17,11 +17,13 @@
  * Fresh Console: yes
  * Fresh Icon: dashicons-groups
  * Fresh Description: Partneři a provize
+ * Fresh Admin Slug: fresh-affiliate
+ * Fresh Tabs: Přehled|admin.php?page=fresh-affiliate;Partneři|admin.php?page=fresh-affiliate-partners;Síťové kupóny|admin.php?page=fresh-affiliate-network-coupons;Nastavení|admin.php?page=fresh-affiliate-settings
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRESH_AFFILIATE_VERSION', '0.6.0-beta.8.2' );
+define( 'FRESH_AFFILIATE_VERSION', '0.6.9' );
 define( 'FRESH_AFFILIATE_FILE', __FILE__ );
 define( 'FRESH_AFFILIATE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FRESH_AFFILIATE_URL', plugin_dir_url( __FILE__ ) );
