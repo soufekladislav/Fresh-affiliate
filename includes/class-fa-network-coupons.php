@@ -163,6 +163,8 @@ final class Fresh_Affiliate_Network_Coupons {
         foreach ($bindings as $binding) {
             if (!$binding) continue;
             if ((int) $binding->affiliate_id !== (int) $affiliate->id) return false;
+            // An expired lifetime record is not an active network membership.
+            if (!Fresh_Affiliate_Lifetime::is_active_binding($binding, $exclude_order_id)) return false;
             $same_network = true;
         }
         if ($same_network) return true;
