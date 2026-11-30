@@ -62,10 +62,11 @@ final class Fresh_Affiliate_WooCommerce {
 			$merchant_affiliate = $merchant_affiliate_id ? Fresh_Affiliate_DB::get_affiliate( $merchant_affiliate_id ) : false;
 
 			$cookie_affiliate = ( $merchant_order || current_user_can( 'manage_woocommerce' ) ) ? false : $this->tracker->get_current_affiliate();
+			$network_affiliate = $merchant_order ? false : Fresh_Affiliate_Network_Coupons::order_affiliate($order);
 			if ( ! $referrer ) {
-				$candidate = $merchant_affiliate && 'active' === (string) $merchant_affiliate->status ? $merchant_affiliate : $cookie_affiliate;
+				$candidate = $merchant_affiliate && 'active' === (string) $merchant_affiliate->status ? $merchant_affiliate : ($network_affiliate ?: $cookie_affiliate);
 				if ( $candidate && ( ! $user_id || absint( $candidate->user_id ) !== absint( $user_id ) ) ) {
-					$source = $merchant_affiliate && absint( $candidate->id ) === absint( $merchant_affiliate->id ) ? 'merchant' : 'cookie';
+					$source = $merchant_affiliate && absint( $candidate->id ) === absint( $merchant_affiliate->id ) ? 'merchant' : ( $network_affiliate && absint( $candidate->id ) === absint( $network_affiliate->id ) ? 'coupon' : 'cookie' );
 					if ( $lifetime && 'expired' === (string) ( $lifetime->binding_status ?? 'active' ) ) {
 						// Reassign only on a PAID order; registration or friendship is not sufficient.
 						$claimed = Fresh_Affiliate_Lifetime::claim_expired_on_paid_order( $lifetime, $candidate->id, $order );
