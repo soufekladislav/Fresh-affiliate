@@ -3,7 +3,7 @@ Contributors: freshcrackers
 Tags: affiliate, woocommerce, referrals, lifetime commissions
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.6.0-beta.8.2
+Stable tag: 0.6.9
 License: GPLv2 or later
 
 Jediný referenční a lifetime provizní systém Fresh pro WooCommerce.
@@ -28,9 +28,9 @@ Hlavní funkce:
 
 Fresh Affiliate je jediný zdroj pravdy pro provize a lifetime atribuci. Fresh Sales ani jiné pluginy nevytvářejí vlastní provizní vazby; používají API Fresh Affiliate.
 
-== Vývojová větev: správa partnerů a síťové kupóny (PR #1) ==
+== Správa partnerů a síťové kupóny ==
 
-Připraveno ke staging QA; změny nejsou vydány jako produkční release.
+Verze 0.6.9: funkce jsou ve zdrojovém kódu; před produkční aktualizací ověřte pokladnu na stagingu.
 
 * Správce aktivuje existujícího WordPress/Woo zákazníka jako partnera přímo v části Fresh Affiliate > Partneři, bez duplicitního účtu.
 * Nepovinná individuální procentní provize partnera (0–100 %) přebíjí všechny sazby produktových kategorií. Nevyplněná hodnota zachovává dosavadní kategoriální dědění.
@@ -51,6 +51,12 @@ Připraveno ke staging QA; změny nejsou vydány jako produkční release.
 6. Ověřte Můj účet > Referenční program a testovací objednávku přes referenční odkaz.
 
 == Changelog ==
+
+= 0.6.9 =
+* Jednotné číslování verzí bez beta přípony a hlavičky Fresh Core.
+* Aktivace existujícího uživatele jako partnera, nadřazená individuální provize a síťové kupóny.
+* Oprava vytváření kupónu přes WooCommerce CRUD.
+
 
 = 0.6.0-beta.2 =
 * Samostatná stránka Lifetime pravidla: počet dní, zaplacené objednávky, obrat a AND/OR.
