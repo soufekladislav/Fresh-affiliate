@@ -1,0 +1,6 @@
+.fa-admin-status.is-approved{background:#dcecff;color:#194f7a}
+.fa-payout-admin{display:grid;gap:5px;grid-template-columns:1fr auto;min-width:260px}
+.fa-payout-admin textarea{grid-column:1/-1;width:100%}
+.fa-campaign-admin-grid{align-items:start;display:grid;gap:18px;grid-template-columns:minmax(420px,.8fr) minmax(560px,1.2fr)}
+.fa-campaign-admin-grid .fa-panel{margin:0}.fa-campaign-image-preview img{border-radius:8px;height:auto;margin:0 0 8px;max-width:260px}.fa-campaign-admin-grid .form-table th{width:135px}
+@media(max-width:1100px){.fa-campaign-admin-grid{grid-template-columns:1fr}}

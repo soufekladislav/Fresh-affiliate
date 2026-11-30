@@ -1,0 +1,154 @@
+/* Standalone Fresh Affiliate share UI. Header insertion is optional (Fresh Community). */
+.fa-share-widget{display:inline-flex;align-items:center;justify-content:center;font-family:inherit;line-height:1.3}
+.fa-share-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid #dedede;border-radius:100px;background:#fafafa;color:#252525;padding:10px 14px;font:700 14px/1.2 inherit;transition:background .18s,color .18s;white-space:nowrap}
+.fa-share-trigger:hover,.fa-share-trigger:focus-visible{background:#a0c527;color:#161616;outline-offset:2px}
+.fa-share-icon .fa-share-trigger{width:42px;height:42px;padding:0;background:rgba(255,255,255,.11);color:#fff;border:0}
+.fa-share-icon .fa-share-trigger:hover,.fa-share-icon .fa-share-trigger:focus-visible{background:#e5175d}
+.fa-share-trigger svg{height:21px;width:21px;display:block;flex:0 0 auto}
+.ar-actions .fa-share-widget{flex:0 0 auto;z-index:1}.ar-actions .fa-share-icon .fa-share-trigger{width:42px;height:42px;min-height:42px;border:0;border-radius:50%;box-shadow:none}
+.fa-share-backdrop[hidden]{display:none!important}
+.fa-share-backdrop{position:fixed;inset:0;background:rgba(18,19,21,.68);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2147483000;overscroll-behavior:contain}
+.fa-share-panel{position:relative;box-sizing:border-box;width:min(490px,100%);max-height:min(92vh,840px);overflow:auto;overscroll-behavior:contain;border-radius:22px;background:#fff;color:#303030;padding:28px;box-shadow:0 25px 90px #0005;text-align:left;font:400 15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.fa-share-panel *{box-sizing:border-box}
+.fa-share-panel h2{font:800 clamp(20px,4vw,25px)/1.25 system-ui,sans-serif!important;margin:0 36px 8px 0!important;color:#252525!important}
+.fa-share-panel h3{font-size:16px!important;font-weight:800!important;line-height:1.4!important;margin:0 0 10px!important;color:#303030!important}
+.fa-share-panel p{font-size:13px;line-height:1.5;color:#666;margin:8px 0 14px}
+.fa-share-panel small{display:block;color:#777;margin-top:13px;font-size:11px;line-height:1.5}
+.fa-share-close{position:absolute!important;top:14px;right:14px;width:34px;height:34px;padding:0!important;display:grid;place-items:center;background:#f1f2f2!important;color:#303030!important;border:0!important;border-radius:50%;font-size:27px!important;line-height:1!important;cursor:pointer}
+.fa-share-preview{display:flex;align-items:center;gap:13px;padding:11px;margin:13px 0;border:1px solid #ececec;border-radius:14px;background:#f8faf4;overflow:hidden}
+.fa-share-preview img{width:92px;height:77px;object-fit:cover;border-radius:10px;flex:0 0 92px}
+.fa-share-preview strong{display:block;font-weight:750;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.fa-share-preview span{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:#6b6b6b;overflow-wrap:anywhere}
+.fa-share-url{display:flex;align-items:stretch;gap:6px;min-width:0;margin:13px 0}
+.fa-share-url input{width:100%;min-width:0;flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;color:#555;background:#fbfbfb;font-size:12px}
+.fa-share-url button,.fa-share-wall button[type=submit]{border:0;border-radius:11px;background:#a0c527;color:#212121;padding:10px 14px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.fa-share-networks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fa-share-networks a{padding:12px 8px;border:1px solid #e9e9e9;border-radius:12px;background:#f8f8f8;text-align:center;text-decoration:none!important;font-weight:750;font-size:12px;color:#303030!important}
+.fa-share-networks a:hover{background:#eef5d7}
+.fa-share-wall{display:flex;flex-direction:column;gap:8px;border-top:1px solid #eee;margin-top:16px;padding-top:16px}
+.fa-share-wall label{font-size:12px;color:#555;font-weight:700}
+.fa-share-wall textarea,.fa-share-wall select{display:block;width:100%;border:1px solid #dedede;border-radius:10px;padding:9px 11px;font:400 14px/1.4 inherit;background:#fff;color:#333}
+.fa-share-wall button[type=submit]{align-self:flex-start}
+.fa-share-wall button[disabled]{opacity:.55;cursor:wait}.fa-share-status{margin:0!important;font-size:13px!important;min-height:17px}.fa-share-status a{font-weight:700;color:#303030}
+.fa-share-join{display:inline-flex;align-items:center;font-size:12px;color:#a0c527!important;max-width:170px}
+body.fa-share-open{overflow:hidden}
+@media(max-width:480px){.fa-share-panel{padding:20px;border-radius:18px;max-height:89vh}.fa-share-preview img{width:70px;height:68px;flex-basis:70px}.fa-share-preview{gap:10px}.fa-share-networks a{padding:10px 3px;font-size:11px}}
+
+@media(max-width:370px){.ar-glass-header .ar-actions{gap:3px!important}.ar-glass-header .ar-brand{width:45px;height:45px}.ar-glass-header .ar-actions .fa-share-trigger{width:36px;min-height:36px;height:36px}.ar-glass-header .ar-actions .ar-icon,.ar-glass-header .ar-actions .ar-cart{width:36px;min-width:36px;flex-basis:36px;height:36px}}
+
+/* 0.6.0-beta.8: clearly labeled, compact and accessible share pill. */
+.fa-share-button .fa-share-trigger{min-height:32px!important;height:32px!important;padding:0 12px!important;border-radius:999px!important;background:#a0c527!important;color:#202421!important;border:1px solid rgba(255,255,255,.2)!important;font-family:Poppins,system-ui,sans-serif!important;font-size:11px!important;font-weight:800!important;box-shadow:0 3px 12px rgba(0,0,0,.10)!important;gap:7px!important;max-width:100%;line-height:1.2!important;text-transform:none!important}
+.fa-share-button .fa-share-trigger svg{height:17px!important;width:17px!important;flex:0 0 17px}
+.fa-share-button .fa-share-trigger:hover,.fa-share-button .fa-share-trigger:focus-visible{background:#e5175d!important;color:#fff!important}
+.fa-share-trigger-label{display:inline-block;white-space:nowrap}
+.fa-share-icon .fa-share-trigger-label{position:absolute!important;clip:rect(1px,1px,1px,1px);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.arc-userbar .fa-share-widget{vertical-align:middle!important;line-height:1!important}
+.arc-userbar .fa-share-trigger{margin:0!important;white-space:nowrap!important}
+.ar-glass-header .ar-actions .fa-share-button .fa-share-trigger{min-height:38px!important;height:38px!important;padding:0 12px!important;box-shadow:none!important;background:rgba(160,197,39,.94)!important}
+@media(max-width:767px){
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;justify-content:center!important}
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger-label{position:absolute!important;clip:rect(1px,1px,1px,1px)!important;width:1px!important;height:1px!important;overflow:hidden!important}
+ .arc-userbar-share .fa-share-trigger{font-size:10px!important;padding:0 9px!important;height:27px!important;min-height:27px!important;gap:5px!important}
+ .arc-userbar-share .fa-share-trigger svg{width:14px!important;height:14px!important;flex-basis:14px!important}
+}
+
+
+/* 0.6.0-beta.8.1: stronger call-to-action in partner bars and mobile app header. */
+.arc-userbar-share .fa-share-trigger{
+  min-height:30px!important;height:30px!important;padding:0 16px!important;border-radius:999px!important;
+  background:#A0C527!important;color:#1f2421!important;border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.14)!important;font-size:12px!important;font-weight:800!important;gap:8px!important;
+}
+.arc-userbar-share .fa-share-trigger svg{width:16px!important;height:16px!important;flex:0 0 16px!important}
+.arc-userbar-share .fa-share-trigger:hover,.arc-userbar-share .fa-share-trigger:focus-visible{background:#b5d94b!important;color:#161616!important}
+.ar-glass-header .ar-actions .fa-share-button .fa-share-trigger{
+  min-width:126px!important;min-height:40px!important;height:40px!important;padding:0 15px!important;
+  justify-content:center!important;border-radius:999px!important;background:#A0C527!important;color:#1f2421!important;
+}
+.ar-glass-header .ar-actions .fa-share-button .fa-share-trigger svg{width:17px!important;height:17px!important;flex:0 0 17px!important}
+@media(max-width:767px){
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger{
+   min-width:0!important;width:auto!important;max-width:128px!important;padding:0 12px!important;height:38px!important;min-height:38px!important;
+ }
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger-label{
+   position:static!important;clip:auto!important;width:auto!important;height:auto!important;overflow:visible!important;white-space:nowrap!important;
+ }
+}
+@media(max-width:390px){
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger{max-width:112px!important;padding:0 10px!important;gap:6px!important}
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger svg{width:15px!important;height:15px!important;flex-basis:15px!important}
+ .ar-glass-header .ar-actions .fa-share-button .fa-share-trigger-label{font-size:10px!important}
+ .arc-userbar-share .fa-share-trigger{font-size:11px!important;padding:0 12px!important}
+}
+
+
+/* 0.6.0-beta.8.2: enforce one-line icon + label, even under Elementor button CSS. */
+.fa-share-widget.fa-share-button > button.fa-share-trigger{
+    display:inline-flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:8px!important;
+    vertical-align:middle!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+    line-height:1!important;
+    box-sizing:border-box!important;
+}
+.fa-share-widget.fa-share-button > button.fa-share-trigger > svg{
+    display:block!important;
+    position:static!important;
+    float:none!important;
+    flex:0 0 16px!important;
+    width:16px!important;
+    height:16px!important;
+    margin:0!important;
+    padding:0!important;
+    vertical-align:middle!important;
+}
+.fa-share-widget.fa-share-button > button.fa-share-trigger > .fa-share-trigger-label{
+    display:inline-block!important;
+    position:static!important;
+    float:none!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    clip:auto!important;
+    white-space:nowrap!important;
+    line-height:1!important;
+    text-align:center!important;
+}
+/* Standalone shortcode is left independent of Fresh Community. */
+.arc-userbar-cta .fa-share-widget.fa-share-button > button.fa-share-trigger{
+    width:174px!important;
+    min-width:174px!important;
+    max-width:100%!important;
+    min-height:30px!important;
+    height:30px!important;
+    padding:0 15px!important;
+    font-size:12px!important;
+}
+@media(max-width:767px){
+    .arc-userbar-cta .fa-share-widget.fa-share-button > button.fa-share-trigger{
+        width:auto!important;
+        min-width:130px!important;
+        max-width:100%!important;
+        height:30px!important;
+        min-height:30px!important;
+        padding:0 12px!important;
+        font-size:11px!important;
+        gap:6px!important;
+    }
+}
+@media(max-width:359px){
+    .arc-userbar-cta .fa-share-widget.fa-share-button > button.fa-share-trigger{
+        min-width:119px!important;
+        padding:0 8px!important;
+        font-size:10px!important;
+    }
+}
