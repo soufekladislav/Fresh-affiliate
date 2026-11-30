@@ -9,35 +9,41 @@ defined( 'ABSPATH' ) || exit;
  * programme have a row in fresh_affiliate_affiliates.
  */
 final class Fresh_Affiliate_Lifetime {
-	public static function get( $user_id = 0, $email = '' ) {
-		global $wpdb;
-		$user_id = absint( $user_id );
-		$email = strtolower( sanitize_email( $email ) );
-		if ( ! $email && $user_id ) {
-			$user = get_userdata( $user_id );
-			$email = $user ? strtolower( sanitize_email( $user->user_email ) ) : '';
-		}
-		$table = Fresh_Affiliate_DB::table( 'lifetime_customers' );
-		if ( $user_id ) {
-			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE customer_user_id = %d ORDER BY id ASC LIMIT 1", $user_id ) );
-			if ( $row ) {
-				if ( $email && $row->customer_email !== $email ) {
-					$wpdb->update( $table, array( 'customer_email' => $email, 'updated_at' => current_time( 'mysql', true ) ), array( 'id' => $row->id ), array( '%s', '%s' ), array( '%d' ) );
-					$row->customer_email = $email;
-				}
-				return $row;
-			}
-		}
-		if ( $email ) {
-			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE customer_email = %s ORDER BY id ASC LIMIT 1", $email ) );
-			if ( $row && $user_id && ! absint( $row->customer_user_id ) ) {
-				$wpdb->update( $table, array( 'customer_user_id' => $user_id, 'updated_at' => current_time( 'mysql', true ) ), array( 'id' => $row->id ), array( '%d', '%s' ), array( '%d' ) );
-				$row->customer_user_id = $user_id;
-			}
-			return $row ?: false;
-		}
-		return false;
-	}
+    /** Read attribution without claiming or rewriting a customer identity. */
+    public static function peek($uid=0,$email='') {
+        global $wpdb;$uid=absint($uid);$email=strtolower(sanitize_email($email));$table=Fresh_Affiliate_DB::table('lifetime_customers');
+        if($uid){$row=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE customer_user_id=%d ORDER BY id ASC LIMIT 1",$uid));if($row)return $row;}
+        if($email){$row=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE customer_email=%s ORDER BY id ASC LIMIT 1",$email));if($row && (!$uid||!absint($row->customer_user_id)||absint($row->customer_user_id)===$uid))return $row;}
+        return false;
+    }
+    /** Registered customer identity is the WP account, not an arbitrary checkout billing address. */
+    private static function identity_email(int $uid,string $email): string {
+        if($uid && ($user=get_userdata($uid)))$email=$user->user_email;
+        return strtolower(sanitize_email($email));
+    }
+    public static function get($user_id=0,$email='') {
+        global $wpdb;$uid=absint($user_id);$email=self::identity_email($uid,(string)$email);$table=Fresh_Affiliate_DB::table('lifetime_customers');
+        if($uid){
+            $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE customer_user_id=%d ORDER BY id ASC LIMIT 1",$uid));
+            if($row){
+                // Do not steal a different row's email, and do not report an unsuccessful write as successful.
+                if($email && $row->customer_email!==$email && !self::peek(0,$email)){
+                    $saved=$wpdb->update($table,['customer_email'=>$email,'updated_at'=>current_time('mysql',true)],['id'=>$row->id],['%s','%s'],['%d']);
+                    if($saved!==false)$row->customer_email=$email;
+                }
+                return $row;
+            }
+        }
+        if(!$email)return false;
+        $row=self::peek(0,$email);if(!$row)return false;
+        if($uid && absint($row->customer_user_id) && absint($row->customer_user_id)!==$uid)return false;
+        if($uid && !absint($row->customer_user_id)){
+            $saved=$wpdb->update($table,['customer_user_id'=>$uid,'updated_at'=>current_time('mysql',true)],['id'=>$row->id,'customer_user_id'=>0],['%d','%s'],['%d','%d']);
+            if($saved===1)$row->customer_user_id=$uid;
+            else { $row=self::peek(0,$email);if(!$row || absint($row->customer_user_id)!==$uid)return false; }
+        }
+        return $row;
+    }
 
 
 	/**
@@ -123,11 +129,7 @@ final class Fresh_Affiliate_Lifetime {
 	public static function assign( $user_id, $email, $affiliate_id, $source = 'cookie', $first_order_id = 0 ) {
 		global $wpdb;
 		$user_id = absint( $user_id );
-		$email = strtolower( sanitize_email( $email ) );
-		if ( ! $email && $user_id ) {
-			$user = get_userdata( $user_id );
-			$email = $user ? strtolower( sanitize_email( $user->user_email ) ) : '';
-		}
+		$email = self::identity_email($user_id,(string)$email);
 		$affiliate_id = absint( $affiliate_id );
 		$first_order_id = absint( $first_order_id );
 		if ( ! $affiliate_id || ( ! $user_id && ! $email ) ) {
@@ -137,7 +139,8 @@ final class Fresh_Affiliate_Lifetime {
 		if ( ! $affiliate || empty( $affiliate->is_partner ) || 'active' !== (string) $affiliate->status ) {
 			return new WP_Error( 'invalid_lifetime_affiliate', __( 'Lifetime partner není aktivní.', 'fresh-affiliate' ) );
 		}
-		if ( $user_id && absint( $affiliate->user_id ) === $user_id ) {
+		$owner=get_userdata(absint($affiliate->user_id));
+        if ( ($user_id && absint( $affiliate->user_id ) === $user_id) || ($email && $owner && strtolower(sanitize_email($owner->user_email))===$email) ) {
 			return new WP_Error( 'self_lifetime', __( 'Partner nemůže být lifetime partnerem sám sobě.', 'fresh-affiliate' ) );
 		}
 		$existing = self::get( $user_id, $email );

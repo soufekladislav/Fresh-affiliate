@@ -136,6 +136,9 @@ final class Fresh_Affiliate_WooCommerce {
 		if ( $existing ) {
 			return absint( $existing );
 		}
+        if ($user_id && (int)$affiliate->user_id===(int)$user_id) return 0;
+        $owner=get_userdata((int)$affiliate->user_id);
+        if($owner && strtolower(sanitize_email($order->get_billing_email()))===strtolower(sanitize_email($owner->user_email)))return 0;
 
 		$settings = Fresh_Affiliate_DB::settings();
 		if ( ! apply_filters( 'fresh_affiliate_order_eligible', true, $order, $affiliate, $settings ) ) {

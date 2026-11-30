@@ -1,0 +1,51 @@
+OK feed 6/4/3/2
+OK feed fallback
+OK feed dedup
+OK publisher public member
+OK publisher network denied
+OK publisher individual suspension
+OK own article editable
+OK other author denied
+OK product not article
+OK private editorial post denied
+OK own draft editable
+OK password protected denied
+OK legacy media unchanged
+OK legacy new image rejected by token equality
+OK local preview allowed
+OK foreign preview not local
+OK admin link rejected
+OK published product preview valid
+OK private post preview denied
+OK public wall guest
+OK network friend
+OK network stranger denied
+OK network guest denied
+OK private friend denied
+OK private own allowed
+OK suspended source hidden
+OK event own manageable
+OK event other denied
+OK admin event manageable
+OK ordinary product not manageable as event
+OK community member event allowed
+OK private account event denied
+OK empty variation string ordinary cart
+OK previous validation failure preserved
+OK event attendee count required
+OK own network coupon denied
+OK active partner no upstream discount
+OK same network customer eligible
+OK foreign network denied
+OK expired binding denied
+OK past paid customer denied
+OK new guest eligible
+OK registered different billing identity denied
+OK self via guest email denied
+PASS 44 tests (isolated PHP contract checks, WordPress mocked)
+OK read-only lifetime lookup
+OK billing alias cannot rewrite existing lifetime
+OK billing alias cannot claim another customer
+OK canonical guest binding claimed without changing partner
+OK guest identity lookup preserved
+PASS 5 actual lifetime-method tests with mocked database

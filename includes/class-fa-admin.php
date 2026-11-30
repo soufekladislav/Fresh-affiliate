@@ -688,10 +688,14 @@ final class Fresh_Affiliate_Admin {
         if (!$user instanceof WP_User) {
             wp_safe_redirect(add_query_arg('activation_error', 'user', $url)); exit;
         }
-        $record = Fresh_Affiliate_DB::create_affiliate((int) $user->ID, 0, 'active');
+        $binding=Fresh_Affiliate_Lifetime::peek((int)$user->ID,$user->user_email);
+        $parent=$binding?absint($binding->affiliate_id):0;
+        $record = Fresh_Affiliate_DB::create_affiliate((int) $user->ID, $parent, 'active');
         if (is_wp_error($record) || !$record) {
             wp_safe_redirect(add_query_arg('activation_error', 'db', $url)); exit;
         }
+        if($parent)Fresh_Affiliate_DB::assign_parent_once((int)$record->id,$parent);
+        if(class_exists('ARC_Member_Panel') && absint($_POST['arc_member_return']??0)===(int)$user->ID && current_user_can('edit_user',$user->ID))$url=ARC_Member_Panel::url((int)$user->ID,'affiliate');
         $rate_raw = trim(sanitize_text_field((string) wp_unslash($_POST['rate'] ?? '')));
         $rate = $rate_raw === '' ? null : min(100, max(0, (float) str_replace(',', '.', $rate_raw)));
         $saved = $wpdb->update(Fresh_Affiliate_DB::table('affiliates'), [
@@ -733,7 +737,7 @@ final class Fresh_Affiliate_Admin {
 			array( '%s', '%s', '%f', '%s' ),
 			array( '%d' )
 		);
-		wp_safe_redirect( add_query_arg( 'updated', '1', admin_url( 'admin.php?page=fresh-affiliate-partners' ) ) );
+		wp_safe_redirect( add_query_arg( 'updated', '1', $partner && class_exists('ARC_Member_Panel') && absint($_POST['arc_member_return']??0)===(int)$partner->user_id && current_user_can('edit_user',$partner->user_id) ? ARC_Member_Panel::url((int)$partner->user_id,'affiliate') : admin_url( 'admin.php?page=fresh-affiliate-partners' ) ) );
 		exit;
 	}
 

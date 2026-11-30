@@ -44,14 +44,16 @@ final class Fresh_Affiliate_Account {
 			exit;
 		}
 		check_admin_referer( 'fresh_affiliate_register' );
-		$affiliate = Fresh_Affiliate_DB::create_affiliate( get_current_user_id() );
-		$tracker = Fresh_Affiliate_Plugin::instance()->tracker;
-		$parent = $tracker ? $tracker->get_current_affiliate() : false;
-		if ( ! is_wp_error( $affiliate ) && $parent && absint( $affiliate->id ) !== absint( $parent->id ) ) {
-			Fresh_Affiliate_DB::assign_parent_once( $affiliate->id, $parent->id );
-			$user = wp_get_current_user();
-			Fresh_Affiliate_Lifetime::assign( $user->ID, $user->user_email, $parent->id, 'partner-registration', 0 );
-		}
+		$user = wp_get_current_user();
+        $binding=Fresh_Affiliate_Lifetime::peek($user->ID,$user->user_email);
+        $affiliate = Fresh_Affiliate_DB::create_affiliate( $user->ID );
+        $tracker = Fresh_Affiliate_Plugin::instance()->tracker;
+        $parent = $binding ? Fresh_Affiliate_DB::get_affiliate((int)$binding->affiliate_id) : ($tracker ? $tracker->get_current_affiliate() : false);
+        if (!is_wp_error($affiliate) && $affiliate && $parent && (int)$affiliate->id !== (int)$parent->id) {
+            // A different cookie must never redirect an existing customer's partner ancestry.
+            Fresh_Affiliate_DB::assign_parent_once($affiliate->id,$parent->id);
+            if(!$binding)Fresh_Affiliate_Lifetime::assign($user->ID,$user->user_email,$parent->id,'partner-registration',0);
+        }
 		wp_safe_redirect( wc_get_account_endpoint_url( 'fresh-affiliate' ) );
 		exit;
 	}

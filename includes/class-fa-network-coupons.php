@@ -141,6 +141,7 @@ final class Fresh_Affiliate_Network_Coupons {
         $email = strtolower(sanitize_email($email));
         $user = $uid ? get_userdata($uid) : false;
         $emails = array_values(array_unique(array_filter([$email, $user ? strtolower(sanitize_email($user->user_email)) : ''])));
+        if ($uid && $email && ($known=get_user_by('email',$email)) && (int)$known->ID!==$uid) return false;
         if (!$uid && $email) {
             $known = get_user_by('email', $email);
             if ($known) {
@@ -149,6 +150,8 @@ final class Fresh_Affiliate_Network_Coupons {
                 if ($alias && !in_array($alias, $emails, true)) $emails[] = $alias;
             }
         }
+        // Partner purchases may be paid with earned wallet credit, not a network discount.
+        if($uid && ($buyer=Fresh_Affiliate_DB::get_affiliate_by_user($uid)) && $buyer->status==='active')return false;
         $partner_user = get_userdata((int) $affiliate->user_id);
         if (!$partner_user instanceof WP_User) return false;
         $partner_email = strtolower(sanitize_email((string) $partner_user->user_email));
@@ -156,8 +159,8 @@ final class Fresh_Affiliate_Network_Coupons {
             return false; // No self-discount.
         }
         $bindings = [];
-        if ($uid) $bindings[] = Fresh_Affiliate_Lifetime::get($uid);
-        foreach ($emails as $addr) $bindings[] = Fresh_Affiliate_Lifetime::get(0, $addr);
+        if ($uid) $bindings[] = Fresh_Affiliate_Lifetime::peek($uid,$user ? $user->user_email : $email);
+        foreach ($emails as $addr) $bindings[] = Fresh_Affiliate_Lifetime::peek(0, $addr);
         $same_network = false;
         foreach ($bindings as $binding) {
             if (!$binding) continue;
@@ -208,8 +211,8 @@ final class Fresh_Affiliate_Network_Coupons {
         }
     }
 
-    public static function block_checkout_validation($order, $errors) {
-        if (!$order instanceof WC_Order) return;
+    public static function block_checkout_validation($order, $errors = null) {
+        if (!$order instanceof WC_Order || !$errors instanceof WP_Error) return;
         foreach ($order->get_coupon_codes() as $code) {
             $coupon = new WC_Coupon($code);
             if (!self::is_network_coupon($coupon)) continue;
