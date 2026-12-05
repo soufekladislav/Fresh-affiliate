@@ -1,7 +1,7 @@
 {
   "slug": "fresh-affiliate",
-  "version": "0.6.10",
-  "package": "https://www.freshcrackers.cz/wp-content/uploads/fresh-crackers/fresh-affiliate/fresh-affiliate-0.6.10.zip",
-  "sha256": "47ee4f8124a1a80d40721c572e94209f1c1e5365ef84977252c3b62737fc9aba",
-  "changelog": "Správa partnerů a lifetime vazeb, ochrana identity a zákaz vlastních síťových slev. Testovací vydání – před produkcí ověřit."
+  "version": "0.6.11",
+  "package": "https://www.freshcrackers.cz/wp-content/uploads/fresh-crackers/fresh-affiliate/fresh-affiliate-0.6.11.zip",
+  "sha256": "7d979580e72acae4c583dadd343524f8d122a932a6ee5e4d8d7f63655f9fbbab",
+  "changelog": "Sdílení: TikTok s kopírováním referenčního odkazu a otevřením aplikace nebo webu."
 }
