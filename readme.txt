@@ -3,7 +3,7 @@ Contributors: freshcrackers
 Tags: affiliate, woocommerce, referrals, lifetime commissions
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.6.10
+Stable tag: 0.6.11
 License: GPLv2 or later
 
 Jediný referenční a lifetime provizní systém Fresh pro WooCommerce.
@@ -118,3 +118,7 @@ Verze 0.6.9: funkce jsou ve zdrojovém kódu; před produkční aktualizací ov�
 = 0.6.10 – integrační testovací vydání =
 Správa partnerů a lifetime vazeb, ochrana identity a zákaz vlastních síťových slev.
 Instalace: aktualizace stávajícího pluginu, beze změny názvu adresáře. Nejdříve ověřit na stagingu.
+
+== 0.6.11 ==
+
+* Nabídka sdílení: TikTok zkopíruje stejný referenční odkaz a nabídne otevření TikToku. Nejde o přímé publikování videa ani garantovaný klikací odkaz v příspěvku. Zachováno Facebook, LinkedIn, WhatsApp i sdílení na komunitní zdi.

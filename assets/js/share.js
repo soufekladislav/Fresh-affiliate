@@ -1,6 +1,15 @@
 (()=>{'use strict';
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const close=(dlg)=>{if(!dlg)return;dlg.hidden=true;document.body.classList.remove('fa-share-open');const id=dlg.id;const trigger=document.querySelector('[aria-controls="'+id+'"]');if(trigger)trigger.focus({preventScroll:true});};
+// TikTok has no public generic URL-composer endpoint. Preserve the actual referral URL.
+const copyReferral=async input=>{
+ if(!input||!input.value)return false;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(input.value);return true;}
+ }catch(_){/* Try the selection-based fallback. */}
+ try{input.focus();input.select();input.setSelectionRange?.(0,input.value.length);return document.execCommand('copy')===true;}
+ catch(_){return false;}
+};
 const init=()=>{
  // A fixed overlay must live in <body>, outside Elementor's backdrop-filtered header.
  all('.fa-share-backdrop').forEach(dlg=>{if(dlg.parentElement!==document.body)document.body.appendChild(dlg);});
@@ -15,6 +24,17 @@ const init=()=>{
     const el=dlg.querySelector('.fa-share-url input');if(!el)return;
     try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(el.value);else{el.focus();el.select();document.execCommand('copy');}e.currentTarget.textContent='Zkopírováno';}
     catch(_){el.select();e.currentTarget.textContent='Označeno – zkopíruj';}
+  });
+  dlg.querySelector('[data-fa-tiktok]')?.addEventListener('click',async e=>{
+    const button=e.currentTarget,help=dlg.querySelector('.fa-share-tiktok-help'),status=dlg.querySelector('[data-fa-tiktok-status]'),input=dlg.querySelector('.fa-share-url input');
+    if(!help||!status||!input)return;
+    button.disabled=true;
+    help.hidden=false;status.textContent='Kopíruji odkaz…';
+    try{
+      const copied=await copyReferral(input);
+      if(!copied){input.focus();input.select();}
+      status.textContent=copied?'Referenční odkaz je zkopírován. Otevři TikTok a vlož ho tam, kde TikTok dovoluje sdílení odkazů, například do zprávy.':'Zkopíruj označený odkaz ručně, potom otevři TikTok a vlož ho.';
+    }finally{button.disabled=false;}
   });
   const form=dlg.querySelector('[data-fa-share-wall]');if(form)form.addEventListener('submit',async e=>{
     e.preventDefault();const btn=form.querySelector('button[type=submit]'),status=form.querySelector('.fa-share-status');

@@ -225,7 +225,8 @@ final class Fresh_Affiliate_Share {
         $out.='<div class="fa-share-url"><input type="text" readonly aria-label="Odkaz s referenčním kódem" value="'.esc_attr($url).'"><button type="button" data-fa-copy>Kopírovat</button></div>';
         $out.='<div class="fa-share-networks">';
         foreach($links as $link)$out.='<a class="fa-share-network fa-share-network-'.esc_attr($link[2]).'" href="'.esc_url($link[1]).'" target="_blank" rel="noopener noreferrer nofollow">'.esc_html($link[0]).'</a>';
-        $out.='</div>';
+        $out.='<button type="button" class="fa-share-network fa-share-network-tiktok" data-fa-tiktok aria-describedby="'.esc_attr($id).'-tiktok-help">TikTok</button></div>';
+        $out.='<div class="fa-share-tiktok-help" id="'.esc_attr($id).'-tiktok-help" hidden><p data-fa-tiktok-status role="status" aria-live="polite"></p><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" data-fa-tiktok-open>Otevřít TikTok ↗</a></div>';
         if(class_exists('ARC_Affiliate_Share')&&method_exists('ARC_Affiliate_Share','enabled')&&ARC_Affiliate_Share::enabled()){
             $vis=ARC_Profile::visibility(get_current_user_id());
             $default=mb_substr((string)$meta['title'].' — '.(string)$meta['description'],0,240);

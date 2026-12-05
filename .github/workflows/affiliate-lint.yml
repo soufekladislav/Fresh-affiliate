@@ -2,6 +2,8 @@ name: Verify release package
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'Download/**'
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,6 +11,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -20,6 +24,27 @@ jobs:
           find includes -name '*.php' -print0 | xargs -0 -n 1 php -l
           php -l fresh-affiliate.php
           find assets -name '*.js' -print0 | xargs -0 -n 1 node --check
+      - name: TikTok referral copy regression
+        run: node tests/share-tiktok.test.js
+      - name: Build exact release from main sources
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,zipfile
+          root=pathlib.Path('.')
+          version=re.search(r'^\s*\*\s*Version:\s*(\d+\.\d+\.\d+)\s*$',(root/'fresh-affiliate.php').read_text(),re.M)[1]
+          assert "define( 'FRESH_AFFILIATE_VERSION', '"+version+"' );" in (root/'fresh-affiliate.php').read_text()
+          d=root/'Download';d.mkdir(exist_ok=True)
+          p=d/('fresh-affiliate-'+version+'.zip')
+          with zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED) as z:
+              for item in ['fresh-affiliate.php','readme.txt','uninstall.php','includes','assets','docs','languages']:
+                  q=root/item
+                  for file in ([q] if q.is_file() else sorted(q.rglob('*'))):
+                      if file.is_file(): z.write(file,'fresh-affiliate/'+str(file))
+          for old in d.glob('fresh-affiliate-*.zip'):
+              if old!=p: old.unlink()
+          (d/'manifest.json').write_text(json.dumps(dict(slug='fresh-affiliate',version=version,package='https://www.freshcrackers.cz/wp-content/uploads/fresh-crackers/fresh-affiliate/'+p.name,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),changelog='Sdílení: TikTok s kopírováním referenčního odkazu a otevřením aplikace nebo webu.'),ensure_ascii=False,indent=2)+'\n')
+          PY
       - name: Verify exact release ZIP, version, checksum and source files
         run: |
           python3 - <<'PY'
@@ -42,3 +67,13 @@ jobs:
                   assert (root/relative).read_bytes()==z.read(n),relative
           print('Verified exact ZIP and source files:',v)
           PY
+      - name: Publish verified package
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Download
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish verified Fresh Affiliate release"
+            git push origin HEAD:main
+          fi
